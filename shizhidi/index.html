@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>资源领取</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(160deg,#fff0f5,#eef7ff);font-family:"Microsoft YaHei",-apple-system,sans-serif;color:#18191c}
+.card{width:100%;max-width:380px;background:#fff;border-radius:20px;padding:32px 24px;text-align:center;box-shadow:0 10px 40px rgba(251,114,153,.18)}
+h1{font-size:22px;margin-bottom:8px}
+p{font-size:14px;color:#61666d;line-height:1.7}
+.icons{display:flex;justify-content:center;gap:28px;margin:22px 0;font-size:13px;color:#fb7299}
+.icons span{display:block;font-size:30px;margin-bottom:4px}
+.btn{display:block;width:100%;border:0;border-radius:12px;padding:14px;margin-top:12px;font-size:16px;font-weight:700;text-decoration:none;cursor:pointer;font-family:inherit}
+.go{background:#fb7299;color:#fff}
+.get{background:#00aeec;color:#fff}
+.get:disabled{background:#e3e5e7;color:#9499a0;cursor:default}
+#box{display:none;margin-top:18px;padding:16px;border-radius:12px;background:#f6f7f8;word-break:break-all}
+#box a{color:#00aeec;font-size:14px}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1 id="title"></h1>
+  <p style="font-size:18px;color:#18191c">兄弟！帮忙三连加关注支持一下，之后会更新更多游戏资源，有问题随时群里问</p>
+  <div class="icons">
+    <div><span>👍</span>点赞</div><div><span>🪙</span>投币</div><div><span>⭐</span>收藏</div>
+  </div>
+  <a class="btn go" id="go" target="_blank" rel="noopener">① 去三连</a>
+  <button class="btn get" id="get" disabled>② 我三连好了，领取</button>
+  <div id="box">
+    <p>夸克网盘链接（提取码：UxAC）</p>
+    <a id="link" target="_blank" rel="noopener"></a>
+    <button class="btn go" id="copy">复制链接</button>
+  </div>
+</div>
+<script>
+// ====== 只改这三行 ======
+const 标题 = "塞尔达传说 时之笛重制版 PC 版资源领取";
+const 视频链接 = "https://www.bilibili.com/video/BV1vDStz1Egv/";
+const 网盘链接 = "https://pan.quark.cn/s/89a2f91365d0?pwd=UxAC";
+// =======================
+const $ = id => document.getElementById(id);
+$("title").textContent = 标题;
+$("go").href = 视频链接;
+let went = false;
+try { went = localStorage.getItem("went_szd") === "1"; } catch (e) {}
+if (went) $("get").disabled = false;
+$("go").onclick = () => {
+  try { localStorage.setItem("went_szd", "1"); } catch (e) {}
+  setTimeout(() => $("get").disabled = false, 3000);
+};
+$("get").onclick = () => {
+  $("link").textContent = 网盘链接;
+  $("link").href = 网盘链接;
+  $("box").style.display = "block";
+};
+$("copy").onclick = () => {
+  const done = () => $("copy").textContent = "已复制";
+  const old = () => { const t = document.createElement("textarea"); t.value = 网盘链接; document.body.appendChild(t); t.select(); document.execCommand("copy"); t.remove(); done(); };
+  navigator.clipboard ? navigator.clipboard.writeText(网盘链接).then(done, old) : old();
+};
+</script>
+</body>
+</html>
