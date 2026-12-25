@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>血源诅咒 PC 版</title>
+<style>
+@font-face{font-family:NS;src:url(img/NotoSerifSC.woff2);font-weight:200 900;font-display:swap}
+@font-face{font-family:Cinzel;src:url(img/Cinzel-Bold.ttf);font-display:swap}
+:root{--panel:rgba(7,8,10,.86);--line:#34302a;--text:#ece5d6;--dim:#a8a297;--gold:#cdaa6a;--red:#8f151b;--red2:#ab1c23;--ok:#cdaa6a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{height:100vh;min-width:1000px;min-height:660px;background:linear-gradient(90deg,rgba(6,7,9,.7),rgba(6,7,9,.12) 65%,rgba(6,7,9,.3)),url(img/hero.jpg) center bottom/cover #0a0b0e;color:var(--text);font:500 18px/1.7 NS,"Noto Serif SC","STZhongsong","SimSun",serif;display:grid;grid-template-columns:1fr clamp(320px,27vw,430px);gap:36px;padding:18px 18px 18px clamp(32px,4.5vw,88px);position:relative}
+button,a{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+main{display:flex;flex-direction:column;padding:14px 0 18px;min-width:0;position:relative}
+.steps{display:flex;gap:10px;list-style:none}
+.steps li{width:160px;border-top:3px solid #4a463f;padding-top:6px;font-size:17px;color:var(--dim)}
+.steps li.past{border-color:var(--gold)}
+.steps li.now{border-color:var(--gold);color:var(--text);font-weight:700}
+.emblem{position:absolute;right:0;top:9vh;height:min(38vh,360px);filter:drop-shadow(0 0 34px rgba(170,20,28,.55));pointer-events:none}
+section{display:none;flex:1;flex-direction:column;justify-content:center;max-width:860px;position:relative}
+section.on{display:flex}
+h1{font-size:clamp(42px,4.7vw,78px);line-height:1.2;font-weight:700;margin-bottom:16px;outline:none;text-shadow:0 2px 18px #000}
+.lead{font-size:clamp(20px,1.65vw,27px);line-height:1.6;max-width:33em;text-wrap:pretty;margin-bottom:26px;text-shadow:0 1px 8px #000}
+.box{border:1px solid #574c39;border-radius:10px;padding:22px 24px;background:var(--panel)}
+.row{display:flex;align-items:center;gap:20px}
+.row>div{flex:1;min-width:0}
+.row b{font-size:23px;display:block}
+.row span,.tip{color:#bdb6a9;font-size:18px}
+.row .site{color:var(--gold);font-size:18px}
+.face{width:104px;height:104px;border-radius:14px;flex:none}
+.btn{display:inline-block;white-space:nowrap;border:1px solid var(--gold);border-radius:8px;background:none;color:var(--gold);padding:12px 26px;font-size:19px;font-weight:700;text-decoration:none;cursor:pointer}
+.btn:hover{background:var(--gold);color:#14110b}
+.tip{margin-top:14px}
+.pans{display:grid;gap:12px;margin-top:14px}
+.pan{display:flex;align-items:center;gap:16px;border:1px solid #3b352b;border-radius:9px;padding:13px 18px;text-decoration:none;background:rgba(255,255,255,.02);transition:border-color .15s,background .15s}
+.pan:hover{border-color:var(--gold);background:rgba(205,170,106,.08)}
+.pan img{width:56px;height:56px;border-radius:13px;flex:none;display:block}
+.pan div{flex:1;min-width:0}
+.pan b{display:block;font-size:22px;line-height:1.4}
+.pan:hover b{color:var(--gold)}
+.pan span{display:block;color:var(--gold);font:15px/1.5 Consolas,"Microsoft YaHei",monospace;overflow-wrap:anywhere}
+.pan:hover span{text-decoration:underline;text-underline-offset:3px}
+.tree{font:17px/1.7 Consolas,"Microsoft YaHei",monospace;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);color:var(--dim)}
+label{display:flex;align-items:center;gap:12px;margin-top:18px;cursor:pointer;font-size:21px;font-weight:700;align-self:flex-start}
+label input{width:26px;height:26px;accent-color:var(--red)}
+#prompt{color-scheme:dark;scrollbar-width:thin;scrollbar-color:var(--gold) transparent;padding-right:12px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:28vh;overflow:auto;margin-top:14px;padding-top:14px;border-top:1px solid var(--line);user-select:text}
+#back{align-self:flex-start;border:1px solid #6b6457;border-radius:8px;background:rgba(7,8,10,.6);padding:14px 0;width:min(300px,100%);font-size:22px;cursor:pointer;font-weight:700}
+#back:hover{border-color:var(--text)}
+#back.hide{visibility:hidden}
+aside{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:26px 28px;display:flex;flex-direction:column}
+.mark{font:700 20px/1.2 Cinzel,serif;letter-spacing:.02em}
+.author{display:flex;align-items:center;gap:16px;padding-bottom:18px;margin-bottom:18px;border-bottom:1px solid var(--line)}
+.author img{width:76px;height:76px;border-radius:50%;border:2px solid var(--gold)}
+.author p{line-height:1.35}
+.author b{display:block;font-size:26px}
+.author span{color:#bdb6a9;font-size:17px}
+.by{color:var(--gold);font-size:34px;line-height:1.3;font-weight:800;margin-bottom:26px}
+dl div{display:flex;border-top:1px solid var(--line);padding:16px 0}
+dl div:last-child{border-bottom:1px solid var(--line)}
+dt{width:130px;font-size:19px;font-weight:700}
+dd{color:var(--dim);font-size:19px}
+dd.ok{color:var(--ok)}
+.foot{margin-top:auto;text-align:center}
+#why{min-height:31px;margin-bottom:10px;color:#bdb6a9;font-size:18px}
+#next{width:100%;border:1px solid #c0474b;border-radius:9px;background:linear-gradient(#a0191f,#7a1016);color:#fff;font-size:25px;font-weight:700;padding:20px 8px;cursor:pointer}
+#next:hover{background:linear-gradient(#b52027,#8f151b)}
+#next:disabled{background:#1d1b19;border-color:#37332d;color:#928c81;cursor:default}
+@media(max-width:1250px),(max-height:760px){.emblem{display:none}#back{margin-top:12px}}
+@media(max-height:760px){body{min-height:600px}h1{font-size:44px;margin-bottom:8px}.lead{font-size:18px;margin-bottom:14px}.box{padding:14px 20px}.tree{line-height:1.45;margin-top:8px;padding-top:8px;font-size:15px}.tip{margin-top:6px;font-size:16px}label{margin-top:10px;font-size:18px}#back{padding:9px 0;font-size:19px}#next{padding:15px 8px;font-size:22px}aside{padding:20px 24px}dl div{padding:8px 0}.author{padding-bottom:10px;margin-bottom:10px}.author img{width:56px;height:56px}.author b{font-size:22px}.by{font-size:26px;margin-bottom:12px}.pans{gap:8px;margin-top:10px}.pan{padding:8px 14px;gap:12px}.pan img{width:44px;height:44px;border-radius:10px}.pan b{font-size:19px}.pan span{font-size:13px}}
+.demo{position:absolute;right:0;top:11vh;width:min(34%,460px);border:1px solid #574c39;border-radius:10px;display:none}
+.has-demo .demo{display:block}.has-demo .emblem{display:none}.has-demo section.on{max-width:min(860px,62%)}
+</style>
+</head>
+<body>
+<main>
+  <img class="emblem" src="img/emblem.webp" alt="">
+  <video class="demo" id="demo" muted loop autoplay playsinline></video>
+  <ol class="steps"><li>1 · 欢迎</li><li>2 · 超级小D</li><li>3 · 游戏文件</li><li>4 · 开始游戏</li></ol>
+
+  <section>
+    <h1 tabindex="-1">好猎人，你好。</h1>
+    <p class="lead">这是三水教教主制作的血源诅咒一键配置包。<br>麻烦你点个三连加关注，我们即刻开始。</p>
+    <div class="box row"><div><b>三连加关注</b><span>点赞、投币、收藏，顺手点个关注</span></div><a class="btn" id="go" target="_blank" rel="noopener">去三连</a></div>
+  </section>
+
+  <section>
+    <h1 tabindex="-1">先下载超级小D。</h1>
+    <p class="lead">一键配置神器，你不用动手。<br>解压、下载模拟器、调画质、打开游戏，全部由它来做。</p>
+    <div class="box row"><img class="face" src="img/xd_avatar.webp" alt="超级小D"><div><b>超级小D</b><span>下载后双击安装，登录好再回来</span><br><span class="site">deskai.me</span></div><a class="btn" id="dl" target="_blank" rel="noopener">下载</a></div>
+    <label><input type="checkbox" id="c2">我已经装好了</label>
+  </section>
+
+  <section>
+    <h1 tabindex="-1">准备游戏本体。</h1>
+    <p class="lead">先把你自己的血源诅咒游戏本体下载好，不用解压，小D会解。<br>下载好了，再回来在下面打勾，我们进下一步。</p>
+    <div class="box"><b>选一个网盘下载</b>
+      <div class="pans">
+        <a class="pan" href="https://pan.baidu.com/s/13yVi0OWaRbdimJIYrUsjcQ?pwd=1234" target="_blank" rel="noopener"><img src="img/baidu.webp" alt="百度网盘" width="56" height="56"><div><b>百度网盘</b><span>https://pan.baidu.com/s/13yVi0OWaRbdimJIYrUsjcQ?pwd=1234</span></div></a>
+        <a class="pan" href="https://pan.quark.cn/s/eca037a45b86?pwd=DF31" target="_blank" rel="noopener"><img src="img/quark.webp" alt="夸克网盘" width="56" height="56"><div><b>夸克网盘</b><span>https://pan.quark.cn/s/eca037a45b86?pwd=DF31</span></div></a>
+      </div>
+      <p class="tip">16 个都要下完，放在同一个文件夹里，硬盘再留 35GB。</p></div>
+    <label><input type="checkbox" id="c3">我已经下载好了</label>
+  </section>
+
+  <section>
+    <h1 tabindex="-1">发给小D，开始游戏。</h1>
+    <p class="lead">复制下面这段话，发给超级小D。<br>它会解压游戏、下载模拟器、配置好，最后打开游戏。<br>之后有任何需要调整的，直接让超级小D帮你搞。</p>
+    <div class="box"><div class="row"><div><b>提示词</b></div><button class="btn" id="copy">复制提示词</button></div><div id="prompt"></div></div>
+  </section>
+  <button id="back">返回</button>
+</main>
+
+<aside>
+  <div class="author"><img src="img/sanshui.webp" alt="三水教教主的头像"><p><b>三水教教主</b><span>制作</span></p></div>
+  <p class="mark">BLOODBORNE</p>
+  <p class="by">一键配置包</p>
+  <dl><div><dt>三连关注</dt><dd></dd></div><div><dt>超级小D</dt><dd></dd></div><div><dt>游戏文件</dt><dd></dd></div><div><dt>提示词</dt><dd></dd></div></dl>
+  <div class="foot"><p id="why" aria-live="polite"></p><button id="next"></button></div>
+</aside>
+
+<script>
+// ====== 只改这里 ======
+const 视频链接 = "https://www.bilibili.com/video/BV1Txmfz7Enr/";
+const 小D下载链接 = "https://deskai.me";
+const 操作动图 = "";   // 视频做好后填 img/演示.mp4，第4步右边会自动播放
+const 提示词 = String.raw`帮我装好血源诅咒PC版，全部弄完之前不要打开游戏和启动器。除了下载模拟器，不用上网查，照下面写的做就行。
+
+游戏压缩包已经下载好了，就在电脑里，你自己找一下：CUSA03023.part01.rar 到 CUSA03023.part16.rar，16 个分卷在同一个文件夹里。
+
+1. 解压游戏
+确认CUSA03023.part01.rar到part16.rar都在，压缩包所在的盘至少还剩35GB。
+用电脑上的7-Zip、WinRAR或好压，走命令行，只解压part01，其他分卷会自动接上，解压到压缩包旁边的“游戏本体”文件夹。都没有就从7-zip.org装一个7-Zip。
+不要用Windows自带的tar，它会缺文件还不报错。解压报错就停下来告诉我。压缩包别删。
+解压完，直接能看到eboot.bin的那一层就是游戏文件夹。
+
+2. 下载模拟器
+https://github.com/Supermedo/bloodborne_pc/releases/latest
+只下Bloodborne-Windows.zip，不要下名字带src的，解压到“模拟器”文件夹，和游戏本体放一起。下不动就停下来告诉我，不要去别的网站找。
+直接能看到Bloodborne.exe的那一层就是模拟器文件夹。
+
+3. 写三个设置文件（UTF-8无BOM，已有同名的先备份）
+
+文件一：%APPDATA%\bbport-launcher\settings.json
+game_dir换成游戏文件夹的完整路径，反斜杠写成两个，其他不动。
+{"game_dir": "这里换成游戏文件夹的完整路径", "language": "11", "setup_done": true, "online": false, "fullscreen": true}
+
+文件二：模拟器文件夹里的bbport.ini
+只改两行：upscaler，NVIDIA RTX显卡写dlss，其他显卡写fsr3；output_res，写我主显示器的真实分辨率，最高3840x2160。
+upscaler=dlss
+preset=4
+output_res=3840x2160
+fps_mode=60
+frame_gen=off
+effect_chromatic_aberration=0
+effect_dof=0
+effect_motion_blur=0
+effect_ssao=0
+effect_game_aa=0
+effect_dynamic_shadows=0
+effect_ssr=0
+
+文件三：模拟器文件夹里的input.ini，原样写，一行都不要改。
+mouse_movement_params = 0.5, 1, 0.125
+cross = cross
+circle = circle
+square = square
+triangle = triangle
+l1 = l1
+r1 = r1
+l2 = l2
+r2 = r2
+l3 = l3
+r3 = r3
+options = options
+touchpad_left = back
+pad_up = pad_up
+pad_down = pad_down
+pad_left = pad_left
+pad_right = pad_right
+axis_left_x = axis_left_x
+axis_left_y = axis_left_y
+axis_right_x = axis_right_x
+axis_right_y = axis_right_y
+hotkey_toggle_mouse_to_joystick = f7
+hotkey_reload_inputs = f8
+axis_left_x_minus = a
+axis_left_x_plus = d
+axis_left_y_minus = w
+axis_left_y_plus = s
+leftjoystick_halfmode = lalt
+axis_right_x_minus = j
+axis_right_x_plus = l
+axis_right_y_minus = i
+axis_right_y_plus = k
+mouse_to_joystick = right
+mouse_camera = direct
+circle = space
+l3 = c
+r3 = q
+r3 = middlebutton
+r1 = leftbutton
+r2 = lshift, leftbutton
+l1 = rightbutton
+l2 = lshift, rightbutton
+l2 = lctrl
+cross = e
+cross = enter
+square = r
+triangle = f
+pad_up = up
+pad_up = mousewheelup
+pad_down = down
+pad_down = mousewheeldown
+pad_left = left
+pad_left = lshift, mousewheelup
+pad_right = right
+pad_right = lshift, mousewheeldown
+options = tab
+options = escape
+touchpad_left = g
+touchpad_right = backspace
+
+4. 桌面快捷方式
+名字叫“血源诅咒”，指向模拟器文件夹里的Play Bloodborne.exe，起始位置填模拟器文件夹。
+
+5. 打开游戏
+检查三个文件都在，游戏文件夹里有eboot.bin。没问题就用Start-Process打开桌面的快捷方式，只开这一次。
+等20秒，用Get-Process bb-probe看一眼，有这个进程就是打开了，告诉我可以玩了，任务结束。
+打开以后不要控屏：不截图、不看窗口、不点鼠标、不按键盘。`;
+// ======================
+const $ = id => document.getElementById(id), all = s => [...document.querySelectorAll(s)];
+const KEY = "xueyuan_v2";
+let s = {step: 0, done: [false, false, false, false]};
+try { const o = JSON.parse(localStorage.getItem(KEY)); if (o && o.done.length === 4 && o.step >= 0 && o.step < 4) s = o; } catch (e) {}
+
+const 完成 = ["已完成", "已安装", "已准备好", "已复制"];
+const 按钮 = ["我三连好了，下一步", "下一步", "下一步", "复制提示词"];
+const 提醒 = ["先点左边的「去三连」", "装好了，在左边打勾", "下载好了，在左边打勾", ""];
+
+const 文字 = () => 提示词;
+function draw(move) {
+  $("prompt").textContent = 文字();
+  try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {}
+  all("section").forEach((x, i) => x.classList.toggle("on", i === s.step));
+  all(".steps li").forEach((x, i) => { x.className = i < s.step ? "past" : i === s.step ? "now" : ""; });
+  all("dd").forEach((x, i) => { x.textContent = s.done[i] ? 完成[i] : i === s.step ? "进行中" : "未开始"; x.className = s.done[i] ? "ok" : ""; });
+  $("c2").checked = s.done[1]; $("c3").checked = s.done[2];
+  const last = s.step === 3;
+  $("next").textContent = last && s.done[3] ? "再复制一次" : 按钮[s.step];
+  $("next").disabled = !last && !s.done[s.step];
+  $("why").textContent = last ? (s.done[3] ? "已复制，去超级小D 里粘贴发送" : "") : s.done[s.step] ? "" : 提醒[s.step];
+  $("back").classList.toggle("hide", s.step === 0);
+  document.body.classList.toggle("has-demo", last && !!操作动图);
+  if (move) all("section")[s.step].querySelector("h1").focus();
+}
+function copy() {
+  const ok = () => { s.done[3] = true; draw(); };
+  const old = () => { const t = document.createElement("textarea"); t.value = 文字(); document.body.appendChild(t); t.select(); const r = document.execCommand("copy"); t.remove(); r ? ok() : $("why").textContent = "没复制上，手动选中左边的文字复制"; };
+  navigator.clipboard ? navigator.clipboard.writeText(文字()).then(ok, old) : old();
+}
+if (操作动图) $("demo").src = 操作动图;
+$("go").href = 视频链接;
+$("go").onclick = () => setTimeout(() => { s.done[0] = true; draw(); }, 3000);
+if (小D下载链接) $("dl").href = 小D下载链接; else $("dl").textContent = "下载链接待填";
+$("c2").onchange = e => { s.done[1] = e.target.checked; draw(); };
+$("c3").onchange = e => { s.done[2] = e.target.checked; draw(); };
+$("copy").onclick = copy;
+$("next").onclick = () => { if (s.step === 3) return copy(); s.step++; draw(true); };
+$("back").onclick = () => { s.step--; draw(true); };
+draw();
+</script>
+</body>
+</html>
