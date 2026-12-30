@@ -117,7 +117,7 @@ section h1{white-space:nowrap}
   <ol class="steps"><li>1 · 游戏文件</li><li>2 · 一键配置</li></ol>
 
   <section>
-    <h1 tabindex="-1">准备好游戏本体。</h1>
+    <h1 tabindex="-1">下载好游戏本体。</h1>
     <a class="pan big" id="pan" target="_blank" rel="noopener"><img src="img/quark.webp" alt="夸克网盘" width="56" height="56"><div><b>夸克网盘</b><span></span></div></a>
   </section>
 
@@ -189,7 +189,7 @@ const KEY = "botw_2step";
 let s = {step: 0, done: [false, false]};
 try { const o = JSON.parse(localStorage.getItem(KEY)); if (o && o.done.length === 2 && (o.step === 0 || o.step === 1)) s = o; } catch (e) {}
 if (location.hash === "#1" || location.hash === "#2") s = {step: +location.hash.slice(1) - 1, done: [location.hash === "#2", false]};   // 网址后面加 #2 直接到第二步
-const 完成 = ["已准备好", "已复制"];
+const 完成 = ["已下载好", "已复制"];
 
 function draw(move) {
   try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {}
