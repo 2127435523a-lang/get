@@ -105,9 +105,11 @@ section.on{justify-content:flex-start;padding-top:clamp(20px,6.5vh,76px);max-wid
 .rows i{font-size:42px;width:30px}.rows .face{width:84px;height:84px}.rows .btn{font-size:21px;padding:15px 24px;min-width:166px}
 #next{font-size:26px;padding:24px 8px}
 @media(max-width:1500px),(max-height:760px){section.on{padding-top:18px}.box .tip{font-size:18px}.rows .row{padding:16px 0}.rows .row b{font-size:23px}.rows .row span{font-size:18px}.rows .face{width:60px;height:60px}.rows .btn{font-size:18px;padding:12px 16px;min-width:136px}#next{font-size:22px;padding:18px 8px}}
-.got{justify-content:center;gap:16px;margin:0 0 12px;padding:18px 12px;border:2px solid var(--gold);border-radius:9px;font-size:26px;background:rgba(255,255,255,.05)}
-.got:hover{background:rgba(242,194,48,.14)}.got input{width:34px;height:34px;flex:none;cursor:pointer}.got.off{display:none}
-@media(max-width:1500px),(max-height:760px){.got{font-size:21px;padding:13px 8px;gap:12px}.got input{width:27px;height:27px}}
+.pan.big{border:2px solid var(--gold);background:var(--card);padding:26px 28px;gap:22px}.pan.big img{width:76px;height:76px}.pan.big b{font-size:30px}.pan.big span{font-size:19px}
+section h1{margin-bottom:24px}.rows .row b{margin-bottom:0}.rows .row span{margin-top:6px}
+@media(max-width:1500px),(max-height:760px){.pan.big{padding:18px 20px}.pan.big img{width:58px;height:58px}.pan.big b{font-size:24px}}
+section h1{white-space:nowrap}
+@media(max-width:1500px),(max-height:760px){h1{font-size:40px}}
 </style>
 </head>
 <body>
@@ -115,19 +117,15 @@ section.on{justify-content:flex-start;padding-top:clamp(20px,6.5vh,76px);max-wid
   <ol class="steps"><li>1 · 游戏文件</li><li>2 · 一键配置</li></ol>
 
   <section>
-    <h1 tabindex="-1">先准备游戏文件。</h1>
-    <p class="lead">游戏文件用你自己的（1.9.0 版），安装包在下面下载。<br>都放进同一个文件夹，不用解压，也不用自己配置。</p>
-    <div class="box"><b>点下面的链接下载</b>
-      <div class="pans"><a class="pan" id="pan" target="_blank" rel="noopener"><img src="img/quark.webp" alt="夸克网盘" width="56" height="56"><div><b>夸克网盘</b><span></span></div></a></div>
-      <p class="tip">安装包里的文件都要下完，硬盘再留 50GB。</p></div>
+    <h1 tabindex="-1">准备好游戏本体。</h1>
+    <a class="pan big" id="pan" target="_blank" rel="noopener"><img src="img/quark.webp" alt="夸克网盘" width="56" height="56"><div><b>夸克网盘</b><span></span></div></a>
   </section>
 
   <section>
-    <h1 tabindex="-1">交给超级小D。</h1>
-    <p class="lead">超级小D可以帮你一键安装旷野之息。<br>装好它，把提示词复制给它，<br>它就会自动帮你解压、配置、安装，并打开游戏。</p>
+    <h1 tabindex="-1">让超级小D一键安装。</h1>
     <div class="box rows">
-      <div class="row"><i>1</i><img class="face" src="img/xd_avatar.webp" alt="超级小D"><div><b>下载超级小D安装包</b><span>下载后双击安装，登录好就行</span></div><a class="btn" id="dl" target="_blank" rel="noopener">下载安装包</a></div>
-      <div class="row"><i>2</i><div><b>旷野之息一键配置提示词</b><span>下载完打开超级小D，新建对话，粘贴发给它。它会自动解压、安装、按你的电脑调好画质，最后打开游戏。</span></div><button class="btn" id="copy">复制提示词</button></div>
+      <div class="row"><i>1</i><img class="face" src="img/xd_avatar.webp" alt="超级小D"><div><b>超级小D安装包</b></div><a class="btn" id="dl" target="_blank" rel="noopener">下载</a></div>
+      <div class="row"><i>2</i><div><b>旷野之息一键配置提示词</b><span>打开超级小D，新建对话，粘贴发给它，<br>它会自动帮你一键安装。</span></div><button class="btn" id="copy">复制提示词</button></div>
     </div>
   </section>
   <button id="back">返回</button>
@@ -138,7 +136,7 @@ section.on{justify-content:flex-start;padding-top:clamp(20px,6.5vh,76px);max-wid
   <p class="mark">旷野之息 PC 版</p>
   <p class="by">一键安装手册</p>
   <dl><div><dt>游戏文件</dt><dd></dd></div><div><dt>一键配置</dt><dd></dd></div></dl>
-  <div class="foot"><label class="got" id="got"><input type="checkbox" id="c1">我已经下载好了</label><p id="why" aria-live="polite"></p><button id="next"></button></div>
+  <div class="foot"><p id="why" aria-live="polite"></p><button id="next"></button></div>
 </aside>
 
 <script>
@@ -199,11 +197,8 @@ function draw(move) {
   all(".steps li").forEach((x, i) => { x.className = i < s.step ? "past" : i === s.step ? "now" : ""; });
   all("dd").forEach((x, i) => { x.textContent = s.done[i] ? 完成[i] : i === s.step ? "进行中" : "未开始"; x.className = s.done[i] ? "ok" : ""; });
   $("copy").textContent = s.done[1] ? "再复制一次" : "复制提示词";
-  $("next").textContent = s.step === 0 ? "下一步" : s.done[1] ? "再复制一次" : "复制提示词";
-  $("got").classList.toggle("off", s.step !== 0);
-  $("c1").checked = s.done[0];
-  $("next").disabled = s.step === 0 && !s.done[0];
-  $("why").textContent = s.step === 0 ? (s.done[0] ? "" : "下载好了，先在上面打勾") : s.step === 1 && s.done[1] ? "已复制，去超级小D 里粘贴发送" : "";
+  $("next").textContent = s.step === 0 ? "已下载，下一步" : s.done[1] ? "再复制一次" : "复制提示词";
+  $("why").textContent = s.step === 1 && s.done[1] ? "已复制，去超级小D 里粘贴发送" : "";
   $("back").classList.toggle("hide", s.step === 0);
   if (move) all("section")[s.step].querySelector("h1").focus();
 }
@@ -214,9 +209,8 @@ function copy() {
 }
 $("dl").href = 小D下载链接;
 $("pan").querySelector("span").textContent = 安装包链接 || "链接待填"; if (安装包链接) $("pan").href = 安装包链接;
-$("c1").onchange = e => { s.done[0] = e.target.checked; draw(); };
 $("copy").onclick = copy;
-$("next").onclick = () => { if (s.step === 1) return copy(); s.step = 1; draw(true); };
+$("next").onclick = () => { if (s.step === 1) return copy(); s.done[0] = true; s.step = 1; draw(true); };
 $("back").onclick = () => { s.step = 0; draw(true); };
 draw();
 </script>
