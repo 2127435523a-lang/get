@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>旷野之息 PC 版 · 抖音版</title>
+<style>
+@font-face{font-family:NS;src:url(img/NotoSansSC.woff2);font-weight:100 900;font-display:swap}
+:root{--panel:rgba(5,38,72,.90);--card:rgba(5,36,68,.86);--line:#2f6a94;--text:#f2f6ec;--dim:#bcd6e6;--gold:#f2c230;--green:#3c7a3a;--ok:#a5d86a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{height:100vh;min-width:1000px;min-height:660px;background:linear-gradient(90deg,rgba(3,42,84,.80) 0,rgba(3,42,84,.62) 30%,rgba(3,42,84,.10) 52%,rgba(3,42,84,0) 60%),url(img/bg.webp) 50% 45%/cover no-repeat,#0a2f3c;color:var(--text);font:500 18px/1.7 NS,"Noto Sans SC","Microsoft YaHei",sans-serif;display:grid;grid-template-columns:1fr clamp(320px,27vw,430px);gap:36px;padding:24px 18px 18px clamp(32px,4.5vw,88px);position:relative}
+button,a{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+main{display:flex;flex-direction:column;padding:14px 0 18px;min-width:0;position:relative}
+.steps{display:flex;gap:10px;list-style:none}
+.steps li{width:160px;border-top:3px solid #3b6570;padding-top:6px;font-size:17px;color:var(--dim)}
+.steps li.past{border-color:var(--gold)}
+.steps li.now{border-color:var(--gold);color:var(--text);font-weight:700}
+.emblem{position:absolute;right:0;top:9vh;height:min(38vh,360px);pointer-events:none}
+section{display:none;flex:1;flex-direction:column;justify-content:center;max-width:860px;position:relative}
+section.on{display:flex}
+h1{font-size:clamp(42px,4.7vw,78px);line-height:1.2;font-weight:900;margin-bottom:16px;outline:none}
+.lead{font-size:clamp(20px,1.65vw,27px);line-height:1.6;max-width:33em;text-wrap:pretty;margin-bottom:26px}
+.box{border:2px solid var(--gold);border-radius:10px;padding:22px 24px;background:var(--card)}
+.row{display:flex;align-items:center;gap:20px}
+.row>div{flex:1;min-width:0}
+.row b{font-size:23px;display:block}
+.row span,.tip{color:#c3d6d3;font-size:18px}
+.row .site{color:var(--gold);font-size:18px}
+.face{width:104px;height:104px;border-radius:14px;flex:none}
+.btn{display:inline-block;white-space:nowrap;border:1px solid var(--gold);border-radius:8px;background:none;color:var(--gold);padding:12px 26px;font-size:19px;font-weight:700;text-decoration:none;cursor:pointer}
+.btn:hover{background:var(--gold);color:#06222b}
+.tip{margin-top:14px}
+.pans{display:grid;gap:12px;margin-top:14px}
+.pan{display:flex;align-items:center;gap:16px;border:1px solid #28535e;border-radius:9px;padding:13px 18px;text-decoration:none;background:rgba(255,255,255,.02);transition:border-color .15s,background .15s}
+.pan:hover{border-color:var(--gold);background:rgba(205,170,106,.08)}
+.pan img{width:56px;height:56px;border-radius:13px;flex:none;display:block}
+.pan div{flex:1;min-width:0}
+.pan b{display:block;font-size:22px;line-height:1.4}
+.pan:hover b{color:var(--gold)}
+.pan span{display:block;color:var(--gold);font:15px/1.5 Consolas,"Microsoft YaHei",monospace;overflow-wrap:anywhere}
+.pan:hover span{text-decoration:underline;text-underline-offset:3px}
+.tree{font-size:18px;line-height:1.7;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);color:var(--text)}
+label{display:flex;align-items:center;gap:12px;margin-top:18px;cursor:pointer;font-size:21px;font-weight:700;align-self:flex-start}
+label input{width:26px;height:26px;accent-color:var(--green)}
+#prompt{color-scheme:dark;scrollbar-width:thin;scrollbar-color:var(--gold) transparent;padding-right:12px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:34vh;overflow:auto;margin-top:14px;padding-top:14px;border-top:1px solid var(--line);user-select:text}
+#back{align-self:flex-start;border:1px solid #7fa0a3;border-radius:8px;background:none;padding:14px 0;width:min(300px,100%);font-size:22px;cursor:pointer;font-weight:700}
+#back:hover{border-color:var(--text)}
+#back.hide{visibility:hidden}
+aside{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:26px 28px;display:flex;flex-direction:column}
+.mark{font-size:22px;font-weight:700;line-height:1.3}
+.author{display:flex;align-items:center;gap:16px;padding-bottom:18px;margin-bottom:18px;border-bottom:1px solid var(--line)}
+.author img{width:76px;height:76px;border-radius:50%;border:2px solid var(--gold)}
+.author p{line-height:1.35}
+.author b{display:block;font-size:26px}
+.author span{color:#c3d6d3;font-size:17px}
+.by{color:var(--gold);font-size:34px;line-height:1.3;font-weight:800;margin-bottom:26px}
+dl div{display:flex;border-top:1px solid var(--line);padding:16px 0}
+dl div:last-child{border-bottom:1px solid var(--line)}
+dt{width:130px;font-size:19px;font-weight:700}
+dd{color:var(--dim);font-size:19px}
+dd.ok{color:var(--ok)}
+.foot{margin-top:auto;text-align:center}
+#why{min-height:31px;margin-bottom:10px;color:#c3d6d3;font-size:18px}
+#next{width:100%;border:1px solid #6fae52;border-radius:9px;background:var(--green);color:#fff;font-size:25px;font-weight:700;padding:20px 8px;cursor:pointer}
+#next:hover{background:#4c9447}
+#next:disabled{background:#0d2a33;border-color:#1f4a55;color:#84a0a3;cursor:default}
+@media(max-width:1250px),(max-height:760px){.emblem{display:none}#back{margin-top:12px}}
+@media(max-height:760px){body{min-height:600px}h1{font-size:44px;margin-bottom:8px}.lead{font-size:18px;margin-bottom:14px}.box{padding:14px 20px}.tree{line-height:1.45;margin-top:8px;padding-top:8px;font-size:15px}.tip{margin-top:6px;font-size:16px}label{margin-top:10px;font-size:18px}#back{padding:9px 0;font-size:19px}#next{padding:15px 8px;font-size:22px}aside{padding:20px 24px}dl div{padding:8px 0}.author{padding-bottom:10px;margin-bottom:10px}.author img{width:56px;height:56px}.author b{font-size:22px}.by{font-size:26px;margin-bottom:12px}.pans{gap:8px;margin-top:10px}.pan{padding:8px 14px;gap:12px}.pan img{width:44px;height:44px;border-radius:10px}.pan b{font-size:19px}.pan span{font-size:13px}}
+.demo{position:absolute;right:0;top:11vh;width:min(34%,460px);border:1px solid #6d5a48;border-radius:10px;display:none}
+.has-demo .demo{display:block}.has-demo .emblem{display:none}.has-demo section.on{max-width:min(860px,62%)}
+body{overflow:hidden}
+section{z-index:1}
+section.on{max-width:min(800px,64%)}
+h1,.lead{text-shadow:0 2px 14px rgba(2,18,25,.8)}
+#back{background:rgba(6,28,37,.8)}
+.author.duo{display:grid;grid-template-columns:1fr auto 1fr;justify-items:center;align-items:start;gap:0 6px;text-align:center}
+.duo div{display:flex;flex-direction:column;align-items:center}
+.author.duo img{width:84px;height:84px;object-fit:cover;margin-bottom:10px}
+.author.duo b{font-size:21px;line-height:1.3;white-space:nowrap}.author.duo span{font-size:15px}
+.duo i{font-style:normal;font-size:26px;color:var(--gold);line-height:84px}
+.duo em{grid-column:1/-1;font-style:normal;font-weight:700;font-size:18px;letter-spacing:.3em;text-indent:.3em;color:var(--gold);margin-top:14px}
+@media(max-height:760px){.author.duo img{width:60px;height:60px;margin-bottom:6px}.duo i{line-height:60px}.duo em{margin-top:8px}}
+
+.dy-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.dy-head b{font-size:23px}
+.dy-head span{color:var(--dim);font-size:17px}
+.dy-acts{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.dy-act{border:1px solid var(--line);border-radius:10px;padding:14px 8px;text-align:center;background:rgba(255,255,255,.04)}
+.dy-ico{width:64px;height:64px;margin:0 auto 8px}
+.dy-ico svg{width:64px;height:64px;display:block}
+.dy-act b{display:block;font-size:20px;color:var(--gold)}
+.dy-act span{display:block;color:var(--dim);font-size:15px;line-height:1.4;margin-top:3px}
+.dy-foot{display:flex;align-items:center;gap:18px;margin-top:16px;flex-wrap:wrap}
+.dy-foot span{color:var(--dim);font-size:16px}
+dt{width:130px}
+.rows{padding:0 24px}.rows .row{padding:24px 0}.rows .row+.row{border-top:1px solid var(--line)}
+.rows i{font-style:normal;font-weight:900;font-size:34px;color:var(--gold);width:26px;flex:none;text-align:center}
+.rows .face{width:72px;height:72px}.rows .row span{display:block;line-height:1.5}.rows .btn{min-width:150px;text-align:center}
+@media(max-height:760px){.rows{padding:0 20px}.rows .row{padding:14px 0}.rows .face{width:56px;height:56px}}
+/* 标题往上提,字放大 */
+section.on{justify-content:flex-start;padding-top:clamp(20px,6.5vh,76px);max-width:min(900px,66%)}
+.box>b{font-size:24px}.box .tip{font-size:21px;color:var(--text)}.pan b{font-size:25px}.pan span{font-size:17px}
+.rows .row{padding:28px 0}.rows .row b{font-size:28px;line-height:1.35;margin-bottom:6px}.rows .row span{font-size:22px;color:var(--text)}
+.rows i{font-size:42px;width:30px}.rows .face{width:84px;height:84px}.rows .btn{font-size:21px;padding:15px 24px;min-width:166px}
+#next{font-size:26px;padding:24px 8px}
+@media(max-width:1500px),(max-height:760px){section.on{padding-top:18px}.box .tip{font-size:18px}.rows .row{padding:16px 0}.rows .row b{font-size:23px}.rows .row span{font-size:18px}.rows .face{width:60px;height:60px}.rows .btn{font-size:18px;padding:12px 16px;min-width:136px}#next{font-size:22px;padding:18px 8px}}
+.got{justify-content:center;gap:16px;margin:0 0 12px;padding:18px 12px;border:2px solid var(--gold);border-radius:9px;font-size:26px;background:rgba(255,255,255,.05)}
+.got:hover{background:rgba(242,194,48,.14)}.got input{width:34px;height:34px;flex:none;cursor:pointer}.got.off{display:none}
+@media(max-width:1500px),(max-height:760px){.got{font-size:21px;padding:13px 8px;gap:12px}.got input{width:27px;height:27px}}
+</style>
+</head>
+<body>
+<main>
+  <ol class="steps"><li>1 · 游戏文件</li><li>2 · 一键配置</li></ol>
+
+  <section>
+    <h1 tabindex="-1">先准备游戏文件。</h1>
+    <p class="lead">游戏文件用你自己的（1.9.0 版），安装包在下面下载。<br>都放进同一个文件夹，不用解压，也不用自己配置。</p>
+    <div class="box"><b>点下面的链接下载</b>
+      <div class="pans"><a class="pan" id="pan" target="_blank" rel="noopener"><img src="img/quark.webp" alt="夸克网盘" width="56" height="56"><div><b>夸克网盘</b><span></span></div></a></div>
+      <p class="tip">安装包里的文件都要下完，硬盘再留 50GB。</p></div>
+  </section>
+
+  <section>
+    <h1 tabindex="-1">交给超级小D。</h1>
+    <p class="lead">超级小D可以帮你一键安装旷野之息。<br>装好它，把提示词复制给它，<br>它就会自动帮你解压、配置、安装，并打开游戏。</p>
+    <div class="box rows">
+      <div class="row"><i>1</i><img class="face" src="img/xd_avatar.webp" alt="超级小D"><div><b>下载超级小D安装包</b><span>下载后双击安装，登录好就行</span></div><a class="btn" id="dl" target="_blank" rel="noopener">下载安装包</a></div>
+      <div class="row"><i>2</i><div><b>旷野之息一键配置提示词</b><span>下载完打开超级小D，新建对话，粘贴发给它。它会自动解压、安装、按你的电脑调好画质，最后打开游戏。</span></div><button class="btn" id="copy">复制提示词</button></div>
+    </div>
+  </section>
+  <button id="back">返回</button>
+</main>
+
+<aside>
+  <div class="author"><img src="img/xd_avatar.webp" alt="超级小D的头像"><p><b>超级小D</b><span>官方账号 · 制作</span></p></div>
+  <p class="mark">旷野之息 PC 版</p>
+  <p class="by">一键安装手册</p>
+  <dl><div><dt>游戏文件</dt><dd></dd></div><div><dt>一键配置</dt><dd></dd></div></dl>
+  <div class="foot"><label class="got" id="got"><input type="checkbox" id="c1">我已经下载好了</label><p id="why" aria-live="polite"></p><button id="next"></button></div>
+</aside>
+
+<script>
+// ====== 只改这里 ======
+const 安装包链接 = "";   // 网盘分享链接填在这里
+const 小D下载链接 = "https://api.deskai.me/api/v1/deskai/download";
+const 提示词 = String.raw`帮我把旷野之息 PC 版装好，按我的电脑调好画质，再打开。全程只用命令行，不要控屏、不要截图、不用上网查，照下面做就行。我同意 NVIDIA DLSS 和 AMD FSR 的许可协议。
+
+1. 先找到游戏文件夹，就是同时放着 setup.ps1 和 SavageWind 开头那个 zip 的，下面说的“文件夹”都是它。原样运行这条命令，十秒左右，只跑一次：
+$d = @("$HOME\Downloads","$HOME\Desktop") + @([IO.DriveInfo]::GetDrives() | Where-Object { $_.DriveType -eq 'Fixed' -and $_.IsReady } | ForEach-Object { Get-ChildItem $_.Name -Directory -EA 0 } | Where-Object Name -notmatch '^(Windows|Program|Users$|\$)' | ForEach-Object FullName); Get-ChildItem -LiteralPath $d -Filter setup.ps1 -File -Recurse -Depth 2 -EA 0 | Where-Object { Test-Path "$($_.DirectoryName)\SavageWind-*.zip" } | ForEach-Object DirectoryName; "查找结束"
+找到一个就直接用，不用问我。找到好几个就列出来让我挑。
+一个都没找到，就把下面这段话原样发给我，然后停下来等。不要给我举路径的例子，也不要换别的办法全盘找：
+“打开你下载旷野之息的文件夹，点一下 setup.ps1，按 Ctrl+Shift+C，回来粘贴发给我。看不到 setup.ps1 就是没下全，把所有文件都下载到同一个文件夹里。”
+我发来的地址去掉引号，再去掉最后的 setup.ps1，就是游戏文件夹。
+setup.ps1 是装游戏的脚本，不用打开看，也不要改。
+
+2. 在后台运行它：
+$p = Start-Process powershell.exe -ArgumentList '-NoProfile -ExecutionPolicy Bypass -File "文件夹\setup.ps1"' -WindowStyle Hidden -PassThru; $p.Id
+
+3. 等它跑完。它会自己检查游戏文件、解压、编译、开中文、关掉会拖影的帧生成、放桌面快捷方式，一般二十分钟左右，电脑慢的可能要两小时。
+每次只用这一条命令等，编号换成上一步的 Id，超时设到最长：
+Wait-Process -Id 编号 -Timeout 540 -ErrorAction SilentlyContinue; Get-Content "文件夹\setup.log" -Tail 2 -Encoding UTF8
+没出现 ALL DONE 或 FAILED 就接着等，进度半天不动也不是卡死。中间不要看别的文件，不要关掉重来，也不要打开游戏。
+出现 FAILED 就把那一行用大白话告诉我，停下来，不要自己想别的办法。缺文件就只说缺哪个，不要去网上帮我找。
+
+4. 出现 ALL DONE 以后，用这一条命令查清楚这台电脑，不需要管理员权限，不用再换别的办法查：
+Get-CimInstance Win32_VideoController | ForEach-Object { $v=$_; $m=Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}\0*' -EA 0 | Where-Object DriverDesc -eq $v.Name | ForEach-Object 'HardwareInformation.qwMemorySize' | Select-Object -First 1; "显卡 $($v.Name) 显存 $([math]::Round($m/1GB))GB 屏幕 $($v.CurrentHorizontalResolution)x$($v.CurrentVerticalResolution) $($v.CurrentRefreshRate)Hz" }; "处理器 $((Get-CimInstance Win32_Processor).Name)"; "内存 $([math]::Round((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory/1GB))GB"
+有两块显卡就看独立显卡。
+
+5. 根据查到的配置定下面五项，目标是稳定 60 帧，拿不准就选低一档。其他画质脚本已经设好了，不要动：
+- window_size 输出分辨率：4K 屏并且是 8GB 以上的 RTX 显卡，或者 4K 屏并且显存 12GB 以上，用 3840x2160；显存不到 6GB，或者 1080p 屏，用 1920x1080；其他都用 2560x1440
+- upscaler 放大方式：RTX 显卡写 dlss，RX 9000 系列写 fsr4，其他显卡写 fsr3
+- upscaler_quality 放大档位：performance 是性能档，balanced 是平衡档，quality 是质量档，按这个顺序越来越清楚，也越来越吃显卡
+- shadow_resolution 阴影清晰度：显存 8GB 以上写 extreme，不到 8GB 写 console
+- draw_distance 远景距离：显存 8GB 以上写 high，不到 8GB 写 original
+参考：RTX 3060 Ti 8GB 用 3840x2160、dlss、performance、extreme、high。比它差的先降 window_size，比它好的再把 performance 往上加。
+
+6. 用一条命令写进去，五项都要写，用分号隔开：
+powershell -NoProfile -ExecutionPolicy Bypass -File "文件夹\setup.ps1" -Set "window_size=3840x2160;upscaler=dlss;upscaler_quality=performance;shadow_resolution=extreme;draw_distance=high"
+它会把写好的五项显示出来，核对一遍。出现 BAD 就是那一项写错了，改对再写一次。
+
+7. 用这一条命令打开游戏，只跑一次，它会等 30 秒再看游戏开了没有：
+$s = (Select-String -LiteralPath "文件夹\setup.log" -Pattern 'SHORTCUT (.+)$' -Encoding UTF8 | Select-Object -Last 1).Matches[0].Groups[1].Value; Start-Process $s; Start-Sleep 30; if (Get-Process savagewind -EA 0) { "游戏已打开" } else { "没看到游戏" }
+打开以后不要控屏：不截图、不看窗口、不点鼠标、不按键盘。
+
+8. 最后告诉我：可以玩了；我的电脑是什么配置，画质设成了什么、为什么；觉得卡或者想要画面更好，直接跟你说就行。再提醒我：下载的压缩包可以删，Savage Wind 这个文件夹不能删也不能挪，游戏和存档都在里面。然后任务结束。`;
+// ======================
+const $ = id => document.getElementById(id), all = s => [...document.querySelectorAll(s)];
+const KEY = "botw_2step";
+let s = {step: 0, done: [false, false]};
+try { const o = JSON.parse(localStorage.getItem(KEY)); if (o && o.done.length === 2 && (o.step === 0 || o.step === 1)) s = o; } catch (e) {}
+if (location.hash === "#1" || location.hash === "#2") s = {step: +location.hash.slice(1) - 1, done: [location.hash === "#2", false]};   // 网址后面加 #2 直接到第二步
+const 完成 = ["已准备好", "已复制"];
+
+function draw(move) {
+  try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {}
+  all("section").forEach((x, i) => x.classList.toggle("on", i === s.step));
+  all(".steps li").forEach((x, i) => { x.className = i < s.step ? "past" : i === s.step ? "now" : ""; });
+  all("dd").forEach((x, i) => { x.textContent = s.done[i] ? 完成[i] : i === s.step ? "进行中" : "未开始"; x.className = s.done[i] ? "ok" : ""; });
+  $("copy").textContent = s.done[1] ? "再复制一次" : "复制提示词";
+  $("next").textContent = s.step === 0 ? "下一步" : s.done[1] ? "再复制一次" : "复制提示词";
+  $("got").classList.toggle("off", s.step !== 0);
+  $("c1").checked = s.done[0];
+  $("next").disabled = s.step === 0 && !s.done[0];
+  $("why").textContent = s.step === 0 ? (s.done[0] ? "" : "下载好了，先在上面打勾") : s.step === 1 && s.done[1] ? "已复制，去超级小D 里粘贴发送" : "";
+  $("back").classList.toggle("hide", s.step === 0);
+  if (move) all("section")[s.step].querySelector("h1").focus();
+}
+function copy() {
+  const ok = () => { s.done[1] = true; draw(); };
+  const old = () => { const t = document.createElement("textarea"); t.value = 提示词; document.body.appendChild(t); t.select(); const r = document.execCommand("copy"); t.remove(); r ? ok() : $("why").textContent = "没复制上，换个浏览器再点一次"; };
+  navigator.clipboard ? navigator.clipboard.writeText(提示词).then(ok, old) : old();
+}
+$("dl").href = 小D下载链接;
+$("pan").querySelector("span").textContent = 安装包链接 || "链接待填"; if (安装包链接) $("pan").href = 安装包链接;
+$("c1").onchange = e => { s.done[0] = e.target.checked; draw(); };
+$("copy").onclick = copy;
+$("next").onclick = () => { if (s.step === 1) return copy(); s.step = 1; draw(true); };
+$("back").onclick = () => { s.step = 0; draw(true); };
+draw();
+</script>
+</body>
+</html>
